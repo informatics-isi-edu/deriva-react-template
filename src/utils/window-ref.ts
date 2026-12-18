@@ -1,11 +1,14 @@
-import { ICustomWindow } from '@isrd-isi-edu/chaise/src/utils/window-ref';
+import { type ICustomWindow } from '@isrd-isi-edu/chaise/src/utils/window-ref';
 
-import { ExampleConfig } from '@isrd-isi-edu/deriva-react-app/src/models/example-config';
+import { type ExampleConfigs } from '@app/src/models/example-config';
 
-interface WebAppCustomWindow extends ICustomWindow {
-  exampleConfigs: ExampleConfig;
+/**
+ * chaise's window, plus the globals that the config/<app>-config.js files define
+ */
+interface AppWindow extends ICustomWindow {
+  exampleConfigs?: ExampleConfigs;
 }
 
-declare let window: WebAppCustomWindow;
+declare let window: AppWindow;
 
 export const windowRef = window;

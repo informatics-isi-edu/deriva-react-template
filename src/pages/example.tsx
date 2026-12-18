@@ -1,38 +1,46 @@
-import '@isrd-isi-edu/deriva-react-app/src/assets/scss/example.scss';
+import '@app/src/assets/scss/example.scss';
+
 import { createRoot } from 'react-dom/client';
+import { useState, type JSX } from 'react';
 
 // components
-import ExampleComponent from '@isrd-isi-edu/deriva-react-app/src/components/example';
 import AppWrapper from '@isrd-isi-edu/chaise/src/components/app-wrapper';
+import ExampleRows from '@app/src/components/example-rows';
+
+// services
+import { type ConfigServiceSettings } from '@isrd-isi-edu/chaise/src/services/config';
 
 // utils
 import { ID_NAMES } from '@isrd-isi-edu/chaise/src/utils/constants';
+import { getExampleConfig } from '@app/src/utils/example-config';
 
-const myappSettings = {
-  appName: 'app/sample',
-  appTitle: 'Sample App',
-  overrideHeadTitle: false,
-  overrideImagePreviewBehavior: false,
-  overrideDownloadClickBehavior: false,
-  overrideExternalLinkBehavior: false
+/**
+ * `appName` identifies the app in the request logs. ConfigServiceSettings lists the other settings.
+ */
+const exampleSettings: ConfigServiceSettings = {
+  appName: 'app/example',
 };
 
-const MyApp = (): JSX.Element => {
+const ExampleApp = (): JSX.Element => {
+  /*
+   * the config file is loaded before the app, so read it once. an error thrown here reaches
+   * AppWrapper's error boundary, which shows chaise's error modal.
+   */
+  const [config] = useState(getExampleConfig);
+
   return (
     <div className='example-app-container'>
-      <h1>Example app</h1>
-
-      <ExampleComponent />
-
+      <h1>Example</h1>
+      <ExampleRows config={config} />
     </div>
-  )
+  );
 };
 
 const root = createRoot(document.getElementById(ID_NAMES.APP_ROOT) as HTMLElement);
 
-// TODO if testing locally, you can add dontFetchSession to skip the authn request
+// without ignoreHashChange, a new hash (e.g. another catalog) reloads the page
 root.render(
-  <AppWrapper appSettings={myappSettings} includeNavbar displaySpinner ignoreHashChange>
-    <MyApp />
+  <AppWrapper appSettings={exampleSettings} includeNavbar displaySpinner>
+    <ExampleApp />
   </AppWrapper>
 );

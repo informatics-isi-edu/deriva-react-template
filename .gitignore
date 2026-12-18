@@ -30,7 +30,14 @@ Thumbs.db
 .idea
 .idea/
 
+# Python environments and caches (keep them out of the repository)
+.venv/
+venv/
+__pycache__/
+
+# local environment files
+.env
+.env.*
 
 dist
-index.html
 config/*-config.js
