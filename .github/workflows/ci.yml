@@ -1,0 +1,44 @@
+name: CI
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          # lint only needs the latest node
+          node-version: '26.x'
+          cache: 'npm'
+      - name: Install dependencies
+        run: make npm-install-all-modules
+      - name: Lint
+        run: make lint
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      # let every node version finish
+      fail-fast: false
+      matrix:
+        # the oldest node version in package.json's engines, and the current ones
+        node-version: ['22.15.0', '24.x', '26.x']
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+      # the same clean install and build that a server runs
+      - name: Build
+        run: make dist
